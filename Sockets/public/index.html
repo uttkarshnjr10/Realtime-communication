@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sockets</title>
+</head>
+<body>
+    <h1>Welcome to Chat App</h1>
+    
+    <input type="text" id="message" placeholder="Type your message">
+    <button id="sendBtn">Send</button>
+    <div id="messagebox"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(); // Connect to server
+
+        const sendBtn = document.getElementById("sendBtn");
+        const inputMessage = document.getElementById("message");
+        const messagebox = document.getElementById("messagebox"); 
+
+
+        sendBtn.addEventListener("click", () => {
+            const message = inputMessage.value;
+            if (message.trim() === "") return; 
+            socket.emit("userMessage", message); // send message to server , emit means that it will send to all the user in the channel.
+            inputMessage.value = ""; 
+        });
+
+        //when the server will send message 
+        socket.on("message", (message) => {
+             
+            messagebox.innerHTML += `<div>${message}</div>`; // Append the message
+        });
+
+        
+        socket.on("connect", () => {
+            console.log("connected to server with ID:", socket.id);
+        });
+    </script>
+</body>
+</html>
